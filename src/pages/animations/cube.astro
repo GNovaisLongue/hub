@@ -1,0 +1,21 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+---
+
+<Layout>
+	<Nav />
+	<main>
+		<section class="content-section">
+			<div class="section-heading"><div><p class="kicker">CSS ANIMATION</p><h2>3D Rotating Cube</h2></div><a href="/animations/" class="button secondary" style="font-size:11px; padding:6px 12px;">← Back to Animations</a></div>
+			<div class="card-grid" style="grid-template-columns:1fr; max-width:400px; margin:0 auto;">
+				<article class="showcase-card">
+					<div class="showcase-preview cube-preview"><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+					<div><h3>3D rotating cube</h3><p>Perspective and preserve-3d</p></div>
+				</article>
+			</div>
+		</section>
+	</main>
+	<Footer />
+</Layout>

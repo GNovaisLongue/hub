@@ -1,0 +1,81 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+---
+
+<Layout>
+	<Nav />
+	<main>
+		<section class="content-section">
+			<div class="section-heading"><div><p class="kicker">MINIGAME</p><h2>Tic-Tac-Toe</h2></div><a href="/minigames/" class="button secondary" style="font-size:11px; padding:6px 12px;">← Back to Minigames</a></div>
+			<div class="game-stage">
+				<div class="game-panel" style="grid-template-columns:1fr 1fr;">
+					<div class="game-score"><strong id="tttStatus">Your turn · X</strong><button id="resetTtt" type="button">Restart</button></div>
+					<div id="tttBoard" class="ttt-board"></div>
+				</div>
+			</div>
+		</section>
+	</main>
+	<Footer />
+</Layout>
+
+<script>
+	let ttt: string[] = Array(9).fill('');
+	let tttGameOver = false;
+	function setupTtt() {
+		ttt = Array(9).fill('');
+		tttGameOver = false;
+		document.querySelector('#tttStatus')!.textContent = 'Your turn · X';
+		const board = document.querySelector('#tttBoard')!;
+		board.innerHTML = '';
+		for (let i = 0; i < 9; i++) {
+			const cell = document.createElement('button');
+			cell.className = 'ttt-cell';
+			cell.addEventListener('click', () => tttMove(i, cell));
+			board.appendChild(cell);
+		}
+	}
+	function tttMove(i: number, cell: HTMLElement) {
+		if (tttGameOver || ttt[i]) return;
+		ttt[i] = 'X';
+		cell.textContent = 'X';
+		if (checkTtt('X')) { endTtt('You win!'); return; }
+		if (ttt.every(Boolean)) { endTtt('Draw'); return; }
+		document.querySelector('#tttStatus')!.textContent = 'Computer thinking';
+		setTimeout(() => {
+			const j = aiMove();
+			if (j === -1) return;
+			ttt[j] = 'O';
+			(document.querySelectorAll('.ttt-cell')[j] as HTMLElement).textContent = 'O';
+			if (checkTtt('O')) { endTtt('Computer wins'); }
+			else { document.querySelector('#tttStatus')!.textContent = 'Your turn · X'; }
+		}, 350);
+	}
+	function aiMove(): number {
+		for (let p of ['O', 'X']) {
+			const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+			for (const line of lines) {
+				const vals = line.map(i => ttt[i]);
+				if (vals.filter(v => v === p).length === 2 && vals.includes('')) {
+					return line[vals.indexOf('')];
+				}
+			}
+		}
+		if (ttt[4] === '') return 4;
+		const corners = [0, 2, 6, 8].filter(i => ttt[i] === '');
+		if (corners.length) return corners[Math.floor(Math.random() * corners.length)];
+		const empty = ttt.map((v, j) => v ? '' : j).filter(v => v !== '') as number[];
+		return empty.length ? empty[Math.floor(Math.random() * empty.length)] : -1;
+	}
+	function checkTtt(p: string) {
+		const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+		return lines.some(line => line.every(i => ttt[i] === p));
+	}
+	function endTtt(msg: string) {
+		tttGameOver = true;
+		document.querySelector('#tttStatus')!.textContent = msg;
+	}
+	document.querySelector('#resetTtt')!.addEventListener('click', setupTtt);
+	setupTtt();
+</script>

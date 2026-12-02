@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import { minigames } from '../data/minigames';
 ---
 
 <Layout>
@@ -10,289 +11,32 @@ import Footer from '../components/Footer.astro';
 		<section id="minigames" class="content-section">
 			<div class="section-heading"><div><p class="kicker">PLAY & PRACTICE</p><h2>Minigames</h2></div></div>
 			<div class="game-tabs" role="tablist">
-				<button class="active" data-game="color" role="tab">Color Guess</button>
-				<button data-game="memory" role="tab">Memory Match</button>
-				<button data-game="tictactoe" role="tab">Tic-Tac-Toe</button>
-				<button data-game="hangman" role="tab">Hangman</button>
+				{minigames.map((game) => (
+					<a href={game.path} class={`tab-link${game.id === 'color-guess' ? ' active' : ''}`} data-game={game.id} role="tab">{game.title}</a>
+				))}
 			</div>
 			<div class="game-stage">
-				<!-- Color Guess -->
-				<div id="colorGame" class="game-panel">
-					<div>
-						<p>Which hex code matches this color?</p>
-						<div id="colorSwatch" class="color-swatch"></div>
-						<div id="colorFeedback" class="color-feedback" style="margin-top:10px; font-size:12px; color:var(--muted);"></div>
-					</div>
-					<div id="colorOptions" class="color-options"></div>
-				</div>
-				<!-- Memory Match -->
-				<div id="memoryGame" class="game-panel" hidden>
-					<div class="game-score">
-						<span>Moves: <b id="memoryMoves">0</b></span>
-						<button id="resetMemory" type="button">Restart Game</button>
-					</div>
-					<div id="memoryBoard" class="memory-board"></div>
-					<div id="memoryMessage" style="grid-column:1/-1; text-align:center; margin-top:12px; font-size:13px; color:var(--purple); font-weight:800;"></div>
-				</div>
-				<!-- Tic-Tac-Toe -->
-				<div id="tictactoeGame" class="game-panel" hidden>
-					<div class="game-score"><strong id="tttStatus">Your turn · X</strong><button id="resetTtt" type="button">Restart</button></div>
-					<div id="tttBoard" class="ttt-board"></div>
-				</div>
-				<!-- Hangman -->
-				<div id="hangmanGame" class="game-panel" hidden>
-					<div class="hangman-board">
-						<svg class="hangman-svg" viewBox="0 0 260 260" aria-label="Hangman">
-							<defs>
-								<marker id="arrow" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
-									<polygon points="0 0, 10 3.5, 0 7" fill="#9aa0ae" />
-								</marker>
-							</defs>
-							<line x1="60" y1="220" x2="200" y2="220" stroke="#9aa0ae" stroke-width="4" />
-							<line x1="130" y1="220" x2="130" y2="40" stroke="#9aa0ae" stroke-width="4" />
-							<line x1="130" y1="40" x2="190" y2="40" stroke="#9aa0ae" stroke-width="4" />
-							<line x1="190" y1="40" x2="190" y2="80" stroke="#9aa0ae" stroke-width="4" id="hangman-rope" />
-							<circle cx="190" cy="100" r="20" fill="none" stroke="#9aa0ae" stroke-width="4" id="hangman-head" opacity="0" />
-							<line x1="190" y1="120" x2="190" y2="180" stroke="#9aa0ae" stroke-width="4" id="hangman-body" opacity="0" />
-							<line x1="190" y1="140" x2="160" y2="160" stroke="#9aa0ae" stroke-width="4" id="hangman-left-arm" opacity="0" />
-							<line x1="190" y1="140" x2="220" y2="160" stroke="#9aa0ae" stroke-width="4" id="hangman-right-arm" opacity="0" />
-							<line x1="190" y1="180" x2="170" y2="220" stroke="#9aa0ae" stroke-width="4" id="hangman-left-leg" opacity="0" />
-							<line x1="190" y1="180" x2="210" y2="220" stroke="#9aa0ae" stroke-width="4" id="hangman-right-leg" opacity="0" />
-						</svg>
-						<div class="hangman-info">
-							<div><strong id="hangmanRemaining">6</strong><small>Remaining</small></div>
-							<div><strong id="hangmanGuessed">—</strong><small>Guessed</small></div>
-						</div>
-						<div id="hangmanWord" class="hangman-word">_ _ _ _ _</div>
-						<div id="hangmanMessage" style="margin-top:10px; font-size:13px; color:var(--purple); font-weight:800; min-height:18px;"></div>
-						<div class="hangman-keyboard" id="hangmanKeyboard"></div>
-						<button id="resetHangman" type="button" style="margin-top:12px; padding:6px 12px; font-size:11px; font-weight:800;">New Word</button>
-					</div>
-				</div>
+				<p style="grid-column:1/-1; text-align:center; color:var(--muted);">Select a minigame from the tabs above to play.</p>
 			</div>
 		</section>
 	</main>
 	<Footer />
 </Layout>
 
-<script>
-	// Game tabs
-	document.querySelectorAll<HTMLButtonElement>('[data-game]').forEach((tab) => tab.addEventListener('click', () => {
-		document.querySelectorAll<HTMLButtonElement>('[data-game]').forEach((item) => item.classList.toggle('active', item === tab));
-		document.querySelectorAll('.game-panel').forEach((panel) => (panel as HTMLElement).hidden = panel.id !== tab.dataset.game + 'Game');
-	}));
-
-	// Color guess
-	let colorStreak = 0;
-	let colorGameCount = 0;
-	function setupColorGame() {
-		const target = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0').toUpperCase();
-		const options = [target];
-		while (options.length < 4) {
-			const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0').toUpperCase();
-			if (!options.includes(color)) options.push(color);
-		}
-		options.sort(() => Math.random() - 0.5);
-		const swatch = document.querySelector('#colorSwatch') as HTMLElement;
-		swatch.style.background = target;
-		const feedback = document.querySelector('#colorFeedback')!;
-		const container = document.querySelector('#colorOptions')!;
-		container.innerHTML = '';
-		options.forEach((color) => {
-			const button = document.createElement('button');
-			button.textContent = color;
-			button.addEventListener('click', () => {
-				container.querySelectorAll('button').forEach((item) => (item as HTMLButtonElement).disabled = true);
-				const correct = color === target;
-				button.classList.add(correct ? 'correct' : 'wrong');
-				feedback.textContent = correct ? 'Correct' : 'Incorrect';
-				feedback.style.color = correct ? '#43a678' : '#e57777';
-				if (correct) {
-					colorStreak++;
-					colorGameCount++;
-					document.querySelector('#gameCount')!.textContent = String(colorGameCount);
-				} else {
-					colorStreak = 0;
-				}
-				setTimeout(setupColorGame, 1200);
-			});
-			container.appendChild(button);
-		});
+<style>
+	.tab-link {
+		border: 0;
+		border-bottom: 2px solid transparent;
+		background: none;
+		padding: 12px 18px;
+		color: #858d9e;
+		font-size: 12px;
+		font-weight: 800;
+		cursor: pointer;
+		text-decoration: none;
 	}
-	setupColorGame();
-
-	// Memory match
-	let memoryMoves = 0, memoryLocked = false;
-	const memorySymbols = ['◆','●','▲','■','★','✦','♥','♠','♣','♦','☀','☁','✈','⚑'];
-	function setupMemory() {
-		memoryMoves = 0; memoryLocked = false;
-		document.querySelector('#memoryMoves')!.textContent = '0';
-		const msg = document.querySelector('#memoryMessage')!;
-		msg.textContent = '';
-		const symbols = [...memorySymbols].sort(() => Math.random() - 0.5).slice(0, 8);
-		const cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
-		const board = document.querySelector('#memoryBoard')!;
-		board.innerHTML = '';
-		let open: HTMLElement[] = [];
-		let matched = 0;
-		cards.forEach((symbol) => {
-			const card = document.createElement('button');
-			card.className = 'memory-card';
-			card.textContent = symbol;
-			card.addEventListener('click', () => {
-				if (memoryLocked || card.classList.contains('open') || card.classList.contains('matched')) return;
-				card.classList.add('open');
-				open.push(card);
-				if (open.length === 2) {
-					memoryMoves++;
-					document.querySelector('#memoryMoves')!.textContent = String(memoryMoves);
-					if (open[0].textContent === open[1].textContent) {
-						open.forEach((item) => { item.classList.add('matched'); item.disabled = true; });
-						open = [];
-						matched += 2;
-						if (matched === cards.length) {
-							msg.textContent = 'All pairs found! Starting a new game...';
-							setTimeout(setupMemory, 1500);
-						}
-					} else {
-						memoryLocked = true;
-						setTimeout(() => { open.forEach((item) => item.classList.remove('open')); open = []; memoryLocked = false; }, 700);
-					}
-				}
-			});
-			board.appendChild(card);
-		});
+	.tab-link.active {
+		color: var(--purple);
+		border-bottom-color: var(--purple);
 	}
-	document.querySelector('#resetMemory')!.addEventListener('click', setupMemory);
-	setupMemory();
-
-	// Tic-tac-toe
-	let ttt: string[] = Array(9).fill('');
-	let tttGameOver = false;
-	function setupTtt() {
-		ttt = Array(9).fill('');
-		tttGameOver = false;
-		document.querySelector('#tttStatus')!.textContent = 'Your turn · X';
-		const board = document.querySelector('#tttBoard')!;
-		board.innerHTML = '';
-		for (let i = 0; i < 9; i++) {
-			const cell = document.createElement('button');
-			cell.className = 'ttt-cell';
-			cell.addEventListener('click', () => tttMove(i, cell));
-			board.appendChild(cell);
-		}
-	}
-	function tttMove(i: number, cell: HTMLElement) {
-		if (tttGameOver || ttt[i]) return;
-		ttt[i] = 'X';
-		cell.textContent = 'X';
-		if (checkTtt('X')) { endTtt('You win!'); return; }
-		if (ttt.every(Boolean)) { endTtt('Draw'); return; }
-		document.querySelector('#tttStatus')!.textContent = 'Computer thinking';
-		setTimeout(() => {
-			const j = aiMove();
-			if (j === -1) return;
-			ttt[j] = 'O';
-			(document.querySelectorAll('.ttt-cell')[j] as HTMLElement).textContent = 'O';
-			if (checkTtt('O')) { endTtt('Computer wins'); }
-			else { document.querySelector('#tttStatus')!.textContent = 'Your turn · X'; }
-		}, 350);
-	}
-	function aiMove(): number {
-		// Win if possible
-		for (let p of ['O', 'X']) {
-			const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-			for (const line of lines) {
-				const vals = line.map(i => ttt[i]);
-				if (vals.filter(v => v === p).length === 2 && vals.includes('')) {
-					return line[vals.indexOf('')];
-				}
-			}
-		}
-		// Center
-		if (ttt[4] === '') return 4;
-		// Corners
-		const corners = [0, 2, 6, 8].filter(i => ttt[i] === '');
-		if (corners.length) return corners[Math.floor(Math.random() * corners.length)];
-		// Any empty
-		const empty = ttt.map((v, j) => v ? '' : j).filter(v => v !== '') as number[];
-		return empty.length ? empty[Math.floor(Math.random() * empty.length)] : -1;
-	}
-	function checkTtt(p: string) {
-		const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-		return lines.some(line => line.every(i => ttt[i] === p));
-	}
-	function endTtt(msg: string) {
-		tttGameOver = true;
-		document.querySelector('#tttStatus')!.textContent = msg;
-	}
-	document.querySelector('#resetTtt')!.addEventListener('click', setupTtt);
-	setupTtt();
-
-	// Hangman
-	const hangmanWords = ['ASTRO','JAVASCRIPT','DEVHUB','CODING','PORTFOLIO','GITHUB','BROWSER','FRAMEWORK','STYLESHEET','FUNCTION'];
-	let hangmanWord = '', hangmanGuessed: string[] = [], hangmanWrong = 0, hangmanMaxWrong = 6;
-	const hangmanParts = ['hangman-head','hangman-body','hangman-left-arm','hangman-right-arm','hangman-left-leg','hangman-right-leg'];
-	function setupHangman() {
-		hangmanWord = hangmanWords[Math.floor(Math.random() * hangmanWords.length)];
-		hangmanGuessed = [];
-		hangmanWrong = 0;
-		hangmanParts.forEach(id => { const el = document.querySelector('#' + id) as SVGElement; if (el) el.setAttribute('opacity', '0'); });
-		document.querySelector('#hangmanRemaining')!.textContent = String(hangmanMaxWrong - hangmanWrong);
-		document.querySelector('#hangmanGuessed')!.textContent = '—';
-		document.querySelector('#hangmanMessage')!.textContent = '';
-		renderHangmanWord();
-		renderHangmanKeyboard();
-	}
-	function renderHangmanWord() {
-		const display = hangmanWord.split('').map(c => hangmanGuessed.includes(c) ? c : '_').join(' ');
-		document.querySelector('#hangmanWord')!.textContent = display;
-	}
-	function renderHangmanKeyboard() {
-		const kb = document.querySelector('#hangmanKeyboard')!;
-		kb.innerHTML = '';
-		for (let code = 65; code <= 90; code++) {
-			const letter = String.fromCharCode(code);
-			const button = document.createElement('button');
-			button.textContent = letter;
-			button.className = hangmanGuessed.includes(letter) ? (hangmanWord.includes(letter) ? 'correct' : 'wrong') : '';
-			button.disabled = hangmanGuessed.includes(letter);
-			button.addEventListener('click', () => handleHangmanGuess(letter));
-			kb.appendChild(button);
-		}
-	}
-	function handleHangmanGuess(letter: string) {
-		if (hangmanGuessed.includes(letter)) return;
-		hangmanGuessed.push(letter);
-		if (hangmanWord.includes(letter)) {
-			renderHangmanWord();
-			if (!hangmanWord.split('').some(c => !hangmanGuessed.includes(c))) {
-				document.querySelector('#hangmanMessage')!.textContent = 'You win!';
-				disableHangmanKeyboard();
-			}
-		} else {
-			hangmanWrong++;
-			const part = hangmanParts[hangmanWrong - 1];
-			const el = document.querySelector('#' + part) as SVGElement;
-			if (el) el.setAttribute('opacity', '1');
-			document.querySelector('#hangmanRemaining')!.textContent = String(hangmanMaxWrong - hangmanWrong);
-			if (hangmanWrong >= hangmanMaxWrong) {
-				document.querySelector('#hangmanMessage')!.textContent = 'Game over — word was ' + hangmanWord;
-				disableHangmanKeyboard();
-			}
-		}
-		renderHangmanKeyboard();
-		document.querySelector('#hangmanGuessed')!.textContent = hangmanGuessed.join(', ');
-	}
-	function disableHangmanKeyboard() {
-		document.querySelectorAll('#hangmanKeyboard button').forEach(b => (b as HTMLButtonElement).disabled = true);
-	}
-	document.querySelector('#resetHangman')!.addEventListener('click', setupHangman);
-	window.addEventListener('keydown', (e) => {
-		const key = e.key.toUpperCase();
-		if (/^[A-Z]$/.test(key) && !hangmanGuessed.includes(key) && !document.querySelector('#hangmanGame')!.hidden) {
-			handleHangmanGuess(key);
-		}
-	});
-	setupHangman();
-</script>
+</style>

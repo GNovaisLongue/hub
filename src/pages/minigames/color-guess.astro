@@ -1,0 +1,80 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+---
+
+<Layout>
+	<Nav />
+	<main>
+		<section class="content-section">
+			<div class="section-heading"><div><p class="kicker">MINIGAME</p><h2>Color Guess</h2></div><a href="/minigames/" class="button secondary" style="font-size:11px; padding:6px 12px;">← Back to Minigames</a></div>
+			<div class="game-stage">
+				<div class="game-panel" style="grid-template-columns:1fr 1fr;">
+					<div>
+						<p>Which hex code matches this color?</p>
+						<div id="colorSwatch" class="color-swatch"></div>
+						<div id="colorFeedback" class="color-feedback" style="margin-top:10px; font-size:12px; color:var(--muted);"></div>
+						<div style="margin-top:12px; font-size:13px; color:var(--ink); font-weight:800;">Streak: <span id="colorStreak">0</span> correct in a row</div>
+					</div>
+					<div id="colorOptions" class="color-options"></div>
+				</div>
+				<div style="grid-column:1/-1; margin-top:16px; display:flex; gap:8px; justify-content:center;">
+					<button id="restartColor" class="button secondary" type="button">Restart Game</button>
+				</div>
+			</div>
+		</section>
+	</main>
+	<Footer />
+</Layout>
+
+<script>
+	let colorStreak = 0;
+	function setupColorGame() {
+		const target = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0').toUpperCase();
+		const options = [target];
+		while (options.length < 4) {
+			const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0').toUpperCase();
+			if (!options.includes(color)) options.push(color);
+		}
+		options.sort(() => Math.random() - 0.5);
+		const swatch = document.querySelector('#colorSwatch');
+		swatch.style.background = target;
+		const feedback = document.querySelector('#colorFeedback')!;
+		const streakEl = document.querySelector('#colorStreak')!;
+		const container = document.querySelector('#colorOptions')!;
+		container.innerHTML = '';
+		feedback.textContent = '';
+		options.forEach((color) => {
+			const button = document.createElement('button');
+			button.textContent = color;
+			button.disabled = false;
+			button.className = '';
+			button.addEventListener('click', () => {
+				container.querySelectorAll('button').forEach((item) => (item as HTMLButtonElement).disabled = true);
+				const correct = color === target;
+				button.classList.add(correct ? 'correct' : 'wrong');
+				feedback.textContent = correct ? 'Correct' : 'Incorrect';
+				feedback.style.color = correct ? '#43a678' : '#e57777';
+				if (correct) {
+					colorStreak++;
+					streakEl.textContent = String(colorStreak);
+				} else {
+					colorStreak = 0;
+					streakEl.textContent = '0';
+				}
+				setTimeout(() => {
+					setupColorGame();
+				}, 1200);
+			});
+			container.appendChild(button);
+		});
+	}
+	setupColorGame();
+
+	document.querySelector('#restartColor')!.addEventListener('click', () => {
+		colorStreak = 0;
+		document.querySelector('#colorStreak')!.textContent = '0';
+		setupColorGame();
+	});
+</script>

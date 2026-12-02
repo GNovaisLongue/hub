@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import { algorithms } from '../data/algorithms';
 ---
 
 <Layout>
@@ -10,17 +11,34 @@ import Footer from '../components/Footer.astro';
 		<section id="algorithms" class="content-section">
 			<div class="section-heading"><div><p class="kicker">LEARN</p><h2>Algorithms</h2></div></div>
 			<div class="algorithm-grid paginated" data-page-size="4">
-				<article class="algorithm-card"><span>01</span><div><h3>Bubble Sort</h3><p>O(n²) · Stable sorting</p></div><b>Sorting</b></article>
-				<article class="algorithm-card"><span>02</span><div><h3>Binary Search</h3><p>O(log n) · Sorted arrays</p></div><b>Searching</b></article>
-				<article class="algorithm-card"><span>03</span><div><h3>Quick Sort</h3><p>O(n log n) · Divide & conquer</p></div><b>Sorting</b></article>
-				<article class="algorithm-card"><span>04</span><div><h3>Breadth-first Search</h3><p>O(V + E) · Graph traversal</p></div><b>Graphs</b></article>
-				<article class="algorithm-card"><span>05</span><div><h3>Depth-first Search</h3><p>O(V + E) · Graph traversal</p></div><b>Graphs</b></article>
-				<article class="algorithm-card"><span>06</span><div><h3>Dynamic Programming</h3><p>Optimal substructure</p></div><b>Advanced</b></article>
+				{algorithms.map((algo) => (
+					<a href={algo.path} class="algorithm-card algo-link"><span>{algo.number}</span><div><h3>{algo.title}</h3><p>{algo.description}</p></div><b>{algo.category}</b></a>
+				))}
 			</div><div class="pagination" data-pagination-for="algorithms"></div>
 		</section>
 	</main>
 	<Footer />
 </Layout>
+
+<style>
+	.algo-link {
+		text-decoration: none;
+		color: inherit;
+		transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+	}
+
+	.algo-link:hover,
+	.algo-link:focus-visible {
+		border-color: #d7d1fb;
+		box-shadow: 0 6px 18px rgb(23 32 51 / 6%);
+		transform: translateY(-1px);
+	}
+
+	.algo-link:focus-visible {
+		outline: 2px solid var(--purple);
+		outline-offset: 2px;
+	}
+</style>
 
 <script>
 	document.querySelectorAll<HTMLElement>('.paginated').forEach((grid) => {

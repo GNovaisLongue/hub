@@ -1,0 +1,113 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+---
+
+<Layout>
+	<Nav />
+	<main>
+		<section class="content-section">
+			<div class="section-heading"><div><p class="kicker">MINIGAME</p><h2>Hangman</h2></div><a href="/minigames/" class="button secondary" style="font-size:11px; padding:6px 12px;">← Back to Minigames</a></div>
+			<div class="game-stage">
+				<div class="game-panel" style="grid-template-columns:1fr 1fr;">
+					<div class="hangman-board">
+						<svg class="hangman-svg" viewBox="0 0 260 260" aria-label="Hangman">
+							<line x1="60" y1="220" x2="200" y2="220" stroke="#9aa0ae" stroke-width="4" />
+							<line x1="130" y1="220" x2="130" y2="40" stroke="#9aa0ae" stroke-width="4" />
+							<line x1="130" y1="40" x2="190" y2="40" stroke="#9aa0ae" stroke-width="4" />
+							<line x1="190" y1="40" x2="190" y2="80" stroke="#9aa0ae" stroke-width="4" id="hangman-rope" />
+							<circle cx="190" cy="100" r="20" fill="none" stroke="#9aa0ae" stroke-width="4" id="hangman-head" opacity="0" />
+							<line x1="190" y1="120" x2="190" y2="180" stroke="#9aa0ae" stroke-width="4" id="hangman-body" opacity="0" />
+							<line x1="190" y1="140" x2="160" y2="160" stroke="#9aa0ae" stroke-width="4" id="hangman-left-arm" opacity="0" />
+							<line x1="190" y1="140" x2="220" y2="160" stroke="#9aa0ae" stroke-width="4" id="hangman-right-arm" opacity="0" />
+							<line x1="190" y1="180" x2="170" y2="220" stroke="#9aa0ae" stroke-width="4" id="hangman-left-leg" opacity="0" />
+							<line x1="190" y1="180" x2="210" y2="220" stroke="#9aa0ae" stroke-width="4" id="hangman-right-leg" opacity="0" />
+						</svg>
+						<div class="hangman-info">
+							<div><strong id="hangmanRemaining">6</strong><small>Remaining</small></div>
+							<div><strong id="hangmanGuessed">—</strong><small>Guessed</small></div>
+						</div>
+						<div id="hangmanWord" class="hangman-word">_ _ _ _ _</div>
+						<div id="hangmanMessage" style="margin-top:10px; font-size:13px; color:var(--purple); font-weight:800; min-height:18px;"></div>
+						<div class="hangman-keyboard" id="hangmanKeyboard"></div>
+						<button id="resetHangman" type="button" style="margin-top:12px; padding:6px 12px; font-size:11px; font-weight:800;">New Word</button>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+	<Footer />
+</Layout>
+
+<script>
+	const hangmanWords = ['ASTRO','JAVASCRIPT','DEVHUB','CODING','PORTFOLIO','GITHUB','BROWSER','FRAMEWORK','STYLESHEET','FUNCTION'];
+	let hangmanWord = '', hangmanGuessed: string[] = [], hangmanWrong = 0, hangmanMaxWrong = 6, hangmanGameOver = false;
+	const hangmanParts = ['hangman-head','hangman-body','hangman-left-arm','hangman-right-arm','hangman-left-leg','hangman-right-leg'];
+	function setupHangman() {
+		hangmanWord = hangmanWords[Math.floor(Math.random() * hangmanWords.length)];
+		hangmanGuessed = [];
+		hangmanWrong = 0;
+		hangmanGameOver = false;
+		hangmanParts.forEach(id => { const el = document.querySelector('#' + id) as SVGElement; if (el) el.setAttribute('opacity', '0'); });
+		document.querySelector('#hangmanRemaining')!.textContent = String(hangmanMaxWrong - hangmanWrong);
+		document.querySelector('#hangmanGuessed')!.textContent = '—';
+		document.querySelector('#hangmanMessage')!.textContent = '';
+		renderHangmanWord();
+		renderHangmanKeyboard();
+	}
+	function renderHangmanWord() {
+		const display = hangmanWord.split('').map(c => hangmanGuessed.includes(c) ? c : '_').join(' ');
+		document.querySelector('#hangmanWord')!.textContent = display;
+	}
+	function renderHangmanKeyboard() {
+		const kb = document.querySelector('#hangmanKeyboard')!;
+		kb.innerHTML = '';
+		for (let code = 65; code <= 90; code++) {
+			const letter = String.fromCharCode(code);
+			const button = document.createElement('button');
+			button.textContent = letter;
+			button.className = hangmanGuessed.includes(letter) ? (hangmanWord.includes(letter) ? 'correct' : 'wrong') : '';
+			button.disabled = hangmanGuessed.includes(letter);
+			button.addEventListener('click', () => handleHangmanGuess(letter));
+			kb.appendChild(button);
+		}
+	}
+	function handleHangmanGuess(letter: string) {
+		if (hangmanGameOver || hangmanGuessed.includes(letter)) return;
+		hangmanGuessed.push(letter);
+		if (hangmanWord.includes(letter)) {
+			renderHangmanWord();
+			if (!hangmanWord.split('').some(c => !hangmanGuessed.includes(c))) {
+				hangmanGameOver = true;
+				document.querySelector('#hangmanMessage')!.textContent = 'You win!';
+				disableHangmanKeyboard();
+			}
+		} else {
+			hangmanWrong++;
+			const part = hangmanParts[hangmanWrong - 1];
+			const el = document.querySelector('#' + part) as SVGElement;
+			if (el) el.setAttribute('opacity', '1');
+			document.querySelector('#hangmanRemaining')!.textContent = String(hangmanMaxWrong - hangmanWrong);
+			if (hangmanWrong >= hangmanMaxWrong) {
+				hangmanGameOver = true;
+				document.querySelector('#hangmanMessage')!.textContent = 'Game over — word was ' + hangmanWord;
+				disableHangmanKeyboard();
+			}
+		}
+		renderHangmanKeyboard();
+		document.querySelector('#hangmanGuessed')!.textContent = hangmanGuessed.join(', ');
+	}
+	function disableHangmanKeyboard() {
+		document.querySelectorAll('#hangmanKeyboard button').forEach(b => (b as HTMLButtonElement).disabled = true);
+	}
+	document.querySelector('#resetHangman')!.addEventListener('click', setupHangman);
+	window.addEventListener('keydown', (e) => {
+		if (hangmanGameOver) return;
+		const key = e.key.toUpperCase();
+		if (/^[A-Z]$/.test(key) && !hangmanGuessed.includes(key)) {
+			handleHangmanGuess(key);
+		}
+	});
+	setupHangman();
+</script>

@@ -939,14 +939,32 @@ main {
 	animation-delay: -0.6s;
 }
 
+@keyframes wave {
+	from { transform: scaleY(0.4); }
+	to { transform: scaleY(1); }
+}
+
 .flip-preview {
 	display: grid;
 	place-items: center;
+	perspective: 1000px;
 }
 
 .flip-preview span {
 	font-weight: 800;
 	cursor: pointer;
+	display: inline-block;
+	padding: 12px 24px;
+	background: #fff;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	transition: transform 0.6s;
+	transform-style: preserve-3d;
+	box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.flip-preview span:hover {
+	transform: rotateY(180deg);
 }
 
 .pagination {

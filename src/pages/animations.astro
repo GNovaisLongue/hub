@@ -2,6 +2,23 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import { animations } from '../data/animations';
+
+type AnimationPreview = {
+	id: string;
+	title: string;
+	description: string;
+	path: string;
+	previewHtml: string;
+};
+
+const animationPreviews: Record<string, string> = {
+	cube: '<div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>',
+	orbit: '<span></span><i></i>',
+	pulse: '<span></span>',
+	wave: '<i></i><i></i><i></i><i></i><i></i>',
+	flip: '<span>HOVER</span>',
+};
 ---
 
 <Layout>
@@ -10,16 +27,32 @@ import Footer from '../components/Footer.astro';
 		<section id="animations" class="content-section">
 			<div class="section-heading"><div><p class="kicker">EXPLORE</p><h2>CSS Animations</h2></div></div>
 			<div class="card-grid paginated" data-page-size="3">
-				<article class="showcase-card"><div class="showcase-preview cube-preview"><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div><h3>3D rotating cube</h3><p>Perspective and preserve-3d</p><button class="code-toggle" type="button">View CSS</button></div></article>
-				<article class="showcase-card"><div class="showcase-preview orbit-preview"><span></span><i></i></div><div><h3>Orbital loader</h3><p>Keyframes and transforms</p><button class="code-toggle" type="button">View CSS</button></div></article>
-				<article class="showcase-card"><div class="showcase-preview pulse-preview"><span></span></div><div><h3>Pulse effect</h3><p>Scale and box-shadow</p><button class="code-toggle" type="button">View CSS</button></div></article>
-				<article class="showcase-card"><div class="showcase-preview wave-preview"><i></i><i></i><i></i><i></i><i></i></div><div><h3>Equalizer</h3><p>Staggered animations</p><button class="code-toggle" type="button">View CSS</button></div></article>
-				<article class="showcase-card"><div class="showcase-preview flip-preview"><span>HOVER</span></div><div><h3>Card flip</h3><p>RotateY interaction</p><button class="code-toggle" type="button">View CSS</button></div></article>
+				{animations.map((anim) => (
+					<article class="showcase-card">
+						<a href={anim.path} class="card-link">
+							<div class={`showcase-preview ${anim.id}-preview`} set:html={animationPreviews[anim.id]} />
+							<div><h3>{anim.title}</h3><p>{anim.description}</p></div>
+						</a>
+					</article>
+				))}
 			</div><div class="pagination" data-pagination-for="animations"></div>
 		</section>
 	</main>
 	<Footer />
 </Layout>
+
+<style>
+	.card-link {
+		display: block;
+		height: 100%;
+		text-decoration: none;
+		color: inherit;
+	}
+	.card-link h3 { margin: 0; font-size: 14px; }
+	.card-link p { margin: 5px 0 12px; color: #969dab; font-size: 11px; }
+	.showcase-card > .card-link { padding: 16px; display: block; height: 100%; }
+	.showcase-card > .card-link > div:last-child { padding: 0; }
+</style>
 
 <script>
 	document.querySelectorAll<HTMLElement>('.paginated').forEach((grid) => {
@@ -41,7 +74,4 @@ import Footer from '../components/Footer.astro';
 		};
 		render(0);
 	});
-	document.querySelectorAll('.code-toggle').forEach((button) => button.addEventListener('click', () => {
-		(button as HTMLElement).textContent = (button as HTMLElement).textContent === 'View CSS' ? 'Animation CSS active' : 'View CSS';
-	}));
 </script>

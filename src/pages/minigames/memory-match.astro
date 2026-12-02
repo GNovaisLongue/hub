@@ -1,0 +1,71 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+---
+
+<Layout>
+	<Nav />
+	<main>
+		<section class="content-section">
+			<div class="section-heading"><div><p class="kicker">MINIGAME</p><h2>Memory Match</h2></div><a href="/minigames/" class="button secondary" style="font-size:11px; padding:6px 12px;">← Back to Minigames</a></div>
+			<div class="game-stage">
+				<div class="game-panel" style="grid-template-columns:1fr 1fr;">
+					<div class="game-score">
+						<span>Moves: <b id="memoryMoves">0</b></span>
+						<button id="resetMemory" type="button">Restart Game</button>
+					</div>
+					<div id="memoryBoard" class="memory-board"></div>
+					<div id="memoryMessage" style="grid-column:1/-1; text-align:center; margin-top:12px; font-size:13px; color:var(--purple); font-weight:800;"></div>
+				</div>
+			</div>
+		</section>
+	</main>
+	<Footer />
+</Layout>
+
+<script>
+	let memoryMoves = 0, memoryLocked = false;
+	const memorySymbols = ['◆','●','▲','■','★','✦','♥','♠','♣','♦','☀','☁','✈','⚑'];
+	function setupMemory() {
+		memoryMoves = 0; memoryLocked = false;
+		document.querySelector('#memoryMoves')!.textContent = '0';
+		const msg = document.querySelector('#memoryMessage')!;
+		msg.textContent = '';
+		const symbols = [...memorySymbols].sort(() => Math.random() - 0.5).slice(0, 8);
+		const cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+		const board = document.querySelector('#memoryBoard')!;
+		board.innerHTML = '';
+		let open: HTMLElement[] = [];
+		let matched = 0;
+		cards.forEach((symbol) => {
+			const card = document.createElement('button');
+			card.className = 'memory-card';
+			card.textContent = symbol;
+			card.addEventListener('click', () => {
+				if (memoryLocked || card.classList.contains('open') || card.classList.contains('matched')) return;
+				card.classList.add('open');
+				open.push(card);
+				if (open.length === 2) {
+					memoryMoves++;
+					document.querySelector('#memoryMoves')!.textContent = String(memoryMoves);
+					if (open[0].textContent === open[1].textContent) {
+						open.forEach((item) => { item.classList.add('matched'); (item as HTMLButtonElement).disabled = true; });
+						open = [];
+						matched += 2;
+						if (matched === cards.length) {
+							msg.textContent = 'All pairs found! Starting a new game...';
+							setTimeout(setupMemory, 1500);
+						}
+					} else {
+						memoryLocked = true;
+						setTimeout(() => { open.forEach((item) => item.classList.remove('open')); open = []; memoryLocked = false; }, 700);
+					}
+				}
+			});
+			board.appendChild(card);
+		});
+	}
+	document.querySelector('#resetMemory')!.addEventListener('click', setupMemory);
+	setupMemory();
+</script>
