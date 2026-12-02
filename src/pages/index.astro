@@ -1,11 +1,26 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
 ---
 
 <Layout>
-	<Welcome />
+	<Nav />
+	<main>
+		<section id="about" class="hero section-anchor">
+			<div class="hero-copy">
+				<p class="eyebrow">YOUR DEVELOPMENT SANDBOX</p>
+				<h1>Build, learn, and keep<br/><span>your ideas moving.</span></h1>
+				<p class="lede">A focused workspace for experiments, quick games, and everyday development notes.</p>
+				<div class="hero-actions"><a class="button primary" href="/dashboard/">Open dashboard</a><a class="button secondary" href="/notes/">Start a note</a></div>
+			</div>
+			<div class="hero-art" aria-hidden="true">
+				<div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+				<div class="code-card"><div class="code-dots"><i></i><i></i><i></i></div><div class="code-lines">
+					<span><b>const</b> idea = <em>'build'</em>;</span><span><b>while</b> (curious) &#123;</span><span>&nbsp;&nbsp;learn(); <i>// keep going</i></span><span>&#125;</span>
+				</div></div>
+			</div>
+		</section>
+	</main>
+	<Footer />
 </Layout>

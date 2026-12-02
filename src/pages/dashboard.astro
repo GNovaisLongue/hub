@@ -1,0 +1,177 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout>
+	<Nav />
+	<main>
+		<section id="dashboard" class="content-section">
+			<div class="section-heading">
+				<div><p class="kicker">OVERVIEW</p><h2>Dashboard</h2></div>
+				<span class="status"><i></i> All systems ready</span>
+			</div>
+			<div class="stats-grid">
+				<article class="stat-card"><span class="stat-icon purple">↗</span><div><p>Notes created</p><strong id="noteCount">0</strong><small><b>+2</b> this week</small></div></article>
+				<article class="stat-card"><span class="stat-icon blue">⌁</span><div><p>Tab time today</p><strong id="tabTime">0m</strong><small>Session timer</small></div></article>
+				<article class="stat-card"><span class="stat-icon green">✓</span><div><p>Games played</p><strong id="gameCount">0</strong><small><b>+1</b> today</small></div></article>
+				<article class="stat-card"><span class="stat-icon orange">◎</span><div><p>Algorithms explored</p><strong id="algoCount">0</strong><small>Across 4 topics</small></div></article>
+			</div>
+			<div class="dashboard-grid">
+				<article class="panel totals-panel">
+					<div class="panel-heading"><h3>Totals by section</h3></div>
+					<ul id="totalsList">
+						<li><span class="stat-dot purple"></span><div><strong id="totalNotes">0</strong> notes<small>Notes · saved locally</small></div></li>
+						<li><span class="stat-dot green"></span><div><strong id="totalGames">0</strong> games<small>Minigames · available to play</small></div></li>
+						<li><span class="stat-dot blue"></span><div><strong id="totalAnims">0</strong> animations<small>CSS animations · on display</small></div></li>
+						<li><span class="stat-dot orange"></span><div><strong id="totalAlgos">0</strong> algorithms<small>Algorithms · documented</small></div></li>
+					</ul>
+				</article>
+				<article class="panel overview-graph">
+					<div class="panel-heading"><h3>Activity over time</h3></div>
+					<canvas id="activityChart"></canvas>
+				</article>
+			</div>
+		</section>
+	</main>
+	<Footer />
+</Layout>
+
+<script>
+	// Session timer
+	let seconds = 0;
+	setInterval(() => {
+		seconds++;
+		const minutes = Math.floor(seconds / 60);
+		document.querySelector('#tabTime')!.textContent = minutes < 1 ? '<1m' : minutes + 'm';
+	}, 1000);
+
+	// Local notes
+	type Note = { id: number; title: string; body: string; updated: string };
+	let notes: Note[] = JSON.parse(localStorage.getItem('devhub-notes') || '[]');
+	const noteCountEl = document.querySelector('#noteCount')!;
+	const totalNotesEl = document.querySelector('#totalNotes')!;
+	const totalGamesEl = document.querySelector('#totalGames')!;
+	const totalAnimsEl = document.querySelector('#totalAnims')!;
+	const totalAlgosEl = document.querySelector('#totalAlgos')!;
+	const totalsList = document.querySelector('#totalsList')!;
+
+	function renderTotals() {
+		noteCountEl.textContent = String(notes.length);
+		totalNotesEl.textContent = String(notes.length);
+
+		const gameTypes = 4; // Color Guess, Memory Match, Tic-Tac-Toe, Hangman
+		totalGamesEl.textContent = String(gameTypes);
+
+		const animCount = document.querySelectorAll('.showcase-card').length || 5;
+		totalAnimsEl.textContent = String(animCount);
+
+		const algoCount = document.querySelectorAll('.algorithm-card').length || 6;
+		totalAlgosEl.textContent = String(algoCount);
+	}
+
+	renderTotals();
+
+	// Activity over time graph (canvas)
+	const canvas = document.querySelector('#activityChart') as HTMLCanvasElement | null;
+	if (canvas) {
+		const ctx = canvas.getContext('2d')!;
+		const dpr = window.devicePixelRatio || 1;
+		const rect = canvas.getBoundingClientRect();
+		canvas.width = rect.width * dpr;
+		canvas.height = rect.height * dpr;
+		ctx.scale(dpr, dpr);
+
+		const width = rect.width;
+		const height = rect.height;
+		const padding = 32;
+
+		// Build a simple timeline from note timestamps
+		const now = new Date();
+		const days = 7;
+		const counts = new Array(days).fill(0);
+
+		notes.forEach((note) => {
+			const d = new Date(note.updated || note.id);
+			if (isNaN(d.getTime())) return;
+			const dayIndex = Math.floor((now.getTime() - d.getTime()) / (1000 * 60 * 60 * 24));
+			if (dayIndex >= 0 && dayIndex < days) {
+				counts[days - 1 - dayIndex] += 1;
+			}
+		});
+
+		const max = Math.max(...counts, 1);
+		const stepX = (width - padding * 2) / (days - 1);
+
+		ctx.clearRect(0, 0, width, height);
+
+		// Grid lines
+		ctx.strokeStyle = '#eef0f5';
+		ctx.lineWidth = 1;
+		for (let i = 0; i <= 4; i++) {
+			const y = height - padding - (i / 4) * (height - padding * 2);
+			ctx.beginPath();
+			ctx.moveTo(padding, y);
+			ctx.lineTo(width - padding, y);
+			ctx.stroke();
+		}
+
+		// Area fill
+		const gradient = ctx.createLinearGradient(0, height - padding, 0, padding);
+		gradient.addColorStop(0, 'rgba(108, 92, 231, 0.15)');
+		gradient.addColorStop(1, 'rgba(108, 92, 231, 0.02)');
+
+		ctx.beginPath();
+		ctx.moveTo(padding, height - padding);
+		counts.forEach((c, i) => {
+			const x = padding + i * stepX;
+			const y = height - padding - (c / max) * (height - padding * 2);
+			ctx.lineTo(x, y);
+		});
+		ctx.lineTo(width - padding, height - padding);
+		ctx.closePath();
+		ctx.fillStyle = gradient;
+		ctx.fill();
+
+		// Line
+		ctx.beginPath();
+		ctx.moveTo(padding, height - padding - (counts[0] / max) * (height - padding * 2));
+		counts.forEach((c, i) => {
+			const x = padding + i * stepX;
+			const y = height - padding - (c / max) * (height - padding * 2);
+			ctx.lineTo(x, y);
+		});
+		ctx.strokeStyle = '#6c5ce7';
+		ctx.lineWidth = 2;
+		ctx.stroke();
+
+		// Points
+		ctx.fillStyle = '#fff';
+		ctx.strokeStyle = '#6c5ce7';
+		ctx.lineWidth = 2;
+		counts.forEach((c, i) => {
+			const x = padding + i * stepX;
+			const y = height - padding - (c / max) * (height - padding * 2);
+			ctx.beginPath();
+			ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.stroke();
+		});
+
+		// Axis labels
+		ctx.fillStyle = '#9aa0ae';
+		ctx.font = '10px Inter, sans-serif';
+		ctx.textAlign = 'center';
+		const labels = ['6d ago', '5d', '4d', '3d', '2d', '1d', 'Today'];
+		labels.forEach((label, i) => {
+			const x = padding + i * stepX;
+			ctx.fillText(label, x, height - padding + 16);
+		});
+		ctx.textAlign = 'right';
+		for (let i = 0; i <= 4; i++) {
+			const y = height - padding - (i / 4) * (height - padding * 2);
+			ctx.fillText(String(Math.round((i / 4) * max)), padding - 8, y + 3);
+		}
+	}
+</script>

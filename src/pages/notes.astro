@@ -1,0 +1,86 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout>
+	<Nav />
+	<main>
+		<section id="notes" class="content-section">
+			<div class="section-heading"><div><p class="kicker">YOUR WORKSPACE</p><h2>Notes</h2></div></div>
+			<div class="notes-layout">
+				<aside class="notes-sidebar"><div class="notes-sidebar-head"><strong>My notes</strong><button id="newNote" type="button" aria-label="New note">+</button></div><div id="noteList" class="note-list"></div></aside>
+				<article class="notepad"><input id="noteTitle" aria-label="Note title" value="Untitled note" /><textarea id="noteBody" aria-label="Note body" placeholder="Start writing..."></textarea><div class="notepad-footer"><span id="saveStatus">Saved locally</span><span id="lastUpdated"></span><button id="saveNote" class="button primary" type="button">Save note</button></div></article>
+			</div>
+		</section>
+	</main>
+	<Footer />
+</Layout>
+
+<script>
+	type Note = { id: number; title: string; body: string };
+	const noteList = document.querySelector('#noteList')!;
+	const titleInput = document.querySelector('#noteTitle') as HTMLInputElement;
+	const bodyInput = document.querySelector('#noteBody') as HTMLTextAreaElement;
+	const saveStatus = document.querySelector('#saveStatus')!;
+	const lastUpdated = document.querySelector('#lastUpdated')!;
+	let notes: Note[] = JSON.parse(localStorage.getItem('devhub-notes') || '[]');
+	let activeNoteId: number | null = notes[0]?.id ?? null;
+
+	function formatDateTime(timestamp: number): string {
+		const d = new Date(timestamp);
+		return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + ' at ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+	}
+
+	function saveNotes() { localStorage.setItem('devhub-notes', JSON.stringify(notes)); }
+
+	function renderNotes() {
+		noteList.innerHTML = '';
+		notes.forEach((note) => {
+			const button = document.createElement('button');
+			button.className = 'note-item' + (note.id === activeNoteId ? ' active' : '');
+			button.innerHTML = `<strong>${escapeHtml(note.title)}</strong>`;
+			button.addEventListener('click', () => loadNote(note.id));
+			noteList.appendChild(button);
+		});
+	}
+
+	function escapeHtml(value: string) { const el = document.createElement('span'); el.textContent = value; return el.innerHTML; }
+
+	function loadNote(id: number) {
+		const note = notes.find((item) => item.id === id);
+		if (!note) return;
+		activeNoteId = id;
+		titleInput.value = note.title;
+		bodyInput.value = note.body;
+		renderNotes();
+	}
+
+	function newNote() {
+		const note: Note = { id: Date.now(), title: 'Untitled note', body: '' };
+		notes.unshift(note);
+		activeNoteId = note.id;
+		saveNotes();
+		renderNotes();
+		loadNote(note.id);
+		titleInput.select();
+	}
+
+	document.querySelector('#newNote')!.addEventListener('click', newNote);
+
+	document.querySelector('#saveNote')!.addEventListener('click', () => {
+		if (activeNoteId === null) { newNote(); return; }
+		const note = notes.find((item) => item.id === activeNoteId);
+		if (!note) return;
+		note.title = titleInput.value.trim() || 'Untitled note';
+		note.body = bodyInput.value;
+		saveNotes();
+		renderNotes();
+		const now = Date.now();
+		saveStatus.textContent = 'Saved locally';
+		lastUpdated.textContent = 'Updated on ' + formatDateTime(now);
+	});
+
+	if (notes.length) loadNote(notes[0].id); else newNote();
+</script>

@@ -1,0 +1,47 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout>
+	<Nav />
+	<main>
+		<section id="animations" class="content-section">
+			<div class="section-heading"><div><p class="kicker">EXPLORE</p><h2>CSS Animations</h2></div></div>
+			<div class="card-grid paginated" data-page-size="3">
+				<article class="showcase-card"><div class="showcase-preview cube-preview"><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div><h3>3D rotating cube</h3><p>Perspective and preserve-3d</p><button class="code-toggle" type="button">View CSS</button></div></article>
+				<article class="showcase-card"><div class="showcase-preview orbit-preview"><span></span><i></i></div><div><h3>Orbital loader</h3><p>Keyframes and transforms</p><button class="code-toggle" type="button">View CSS</button></div></article>
+				<article class="showcase-card"><div class="showcase-preview pulse-preview"><span></span></div><div><h3>Pulse effect</h3><p>Scale and box-shadow</p><button class="code-toggle" type="button">View CSS</button></div></article>
+				<article class="showcase-card"><div class="showcase-preview wave-preview"><i></i><i></i><i></i><i></i><i></i></div><div><h3>Equalizer</h3><p>Staggered animations</p><button class="code-toggle" type="button">View CSS</button></div></article>
+				<article class="showcase-card"><div class="showcase-preview flip-preview"><span>HOVER</span></div><div><h3>Card flip</h3><p>RotateY interaction</p><button class="code-toggle" type="button">View CSS</button></div></article>
+			</div><div class="pagination" data-pagination-for="animations"></div>
+		</section>
+	</main>
+	<Footer />
+</Layout>
+
+<script>
+	document.querySelectorAll<HTMLElement>('.paginated').forEach((grid) => {
+		const size = Number(grid.dataset.pageSize || 3);
+		const sectionId = grid.closest('section')!.id;
+		const items = Array.from(grid.children) as HTMLElement[];
+		const render = (page: number) => {
+			items.forEach((item, index) => item.style.display = index >= page * size && index < (page + 1) * size ? '' : 'none');
+			const total = Math.ceil(items.length / size);
+			const pager = document.querySelector(`[data-pagination-for="${sectionId}"]`)!;
+			pager.innerHTML = '';
+			for (let i = 0; i < total; i++) {
+				const button = document.createElement('button');
+				button.textContent = String(i + 1);
+				button.className = i === page ? 'active' : '';
+				button.addEventListener('click', () => render(i));
+				pager.appendChild(button);
+			}
+		};
+		render(0);
+	});
+	document.querySelectorAll('.code-toggle').forEach((button) => button.addEventListener('click', () => {
+		(button as HTMLElement).textContent = (button as HTMLElement).textContent === 'View CSS' ? 'Animation CSS active' : 'View CSS';
+	}));
+</script>

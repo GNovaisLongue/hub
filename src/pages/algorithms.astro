@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout>
+	<Nav />
+	<main>
+		<section id="algorithms" class="content-section">
+			<div class="section-heading"><div><p class="kicker">LEARN</p><h2>Algorithms</h2></div></div>
+			<div class="algorithm-grid paginated" data-page-size="4">
+				<article class="algorithm-card"><span>01</span><div><h3>Bubble Sort</h3><p>O(n²) · Stable sorting</p></div><b>Sorting</b></article>
+				<article class="algorithm-card"><span>02</span><div><h3>Binary Search</h3><p>O(log n) · Sorted arrays</p></div><b>Searching</b></article>
+				<article class="algorithm-card"><span>03</span><div><h3>Quick Sort</h3><p>O(n log n) · Divide & conquer</p></div><b>Sorting</b></article>
+				<article class="algorithm-card"><span>04</span><div><h3>Breadth-first Search</h3><p>O(V + E) · Graph traversal</p></div><b>Graphs</b></article>
+				<article class="algorithm-card"><span>05</span><div><h3>Depth-first Search</h3><p>O(V + E) · Graph traversal</p></div><b>Graphs</b></article>
+				<article class="algorithm-card"><span>06</span><div><h3>Dynamic Programming</h3><p>Optimal substructure</p></div><b>Advanced</b></article>
+			</div><div class="pagination" data-pagination-for="algorithms"></div>
+		</section>
+	</main>
+	<Footer />
+</Layout>
+
+<script>
+	document.querySelectorAll<HTMLElement>('.paginated').forEach((grid) => {
+		const size = Number(grid.dataset.pageSize || 3);
+		const sectionId = grid.closest('section')!.id;
+		const items = Array.from(grid.children) as HTMLElement[];
+		const render = (page: number) => {
+			items.forEach((item, index) => item.style.display = index >= page * size && index < (page + 1) * size ? '' : 'none');
+			const total = Math.ceil(items.length / size);
+			const pager = document.querySelector(`[data-pagination-for="${sectionId}"]`)!;
+			pager.innerHTML = '';
+			for (let i = 0; i < total; i++) {
+				const button = document.createElement('button');
+				button.textContent = String(i + 1);
+				button.className = i === page ? 'active' : '';
+				button.addEventListener('click', () => render(i));
+				pager.appendChild(button);
+			}
+		};
+		render(0);
+	});
+</script>
