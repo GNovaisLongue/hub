@@ -5,7 +5,7 @@ export const algorithms = [
 		description: 'O(n²) · Stable sorting',
 		category: 'Sorting',
 		number: '01',
-		path: '/algorithms/bubble-sort/',
+		path: `${import.meta.env.BASE_URL}algorithms/bubble-sort/`,
 	},
 	{
 		id: 'binary-search',
@@ -13,7 +13,7 @@ export const algorithms = [
 		description: 'O(log n) · Sorted arrays',
 		category: 'Searching',
 		number: '02',
-		path: '/algorithms/binary-search/',
+		path: `${import.meta.env.BASE_URL}algorithms/binary-search/`,
 	},
 	{
 		id: 'quick-sort',
@@ -21,7 +21,7 @@ export const algorithms = [
 		description: 'O(n log n) · Divide & conquer',
 		category: 'Sorting',
 		number: '03',
-		path: '/algorithms/quick-sort/',
+		path: `${import.meta.env.BASE_URL}algorithms/quick-sort/`,
 	},
 	{
 		id: 'breadth-first-search',
@@ -29,7 +29,7 @@ export const algorithms = [
 		description: 'O(V + E) · Graph traversal',
 		category: 'Graphs',
 		number: '04',
-		path: '/algorithms/breadth-first-search/',
+		path: `${import.meta.env.BASE_URL}algorithms/breadth-first-search/`,
 	},
 	{
 		id: 'depth-first-search',
@@ -37,7 +37,7 @@ export const algorithms = [
 		description: 'O(V + E) · Graph traversal',
 		category: 'Graphs',
 		number: '05',
-		path: '/algorithms/depth-first-search/',
+		path: `${import.meta.env.BASE_URL}algorithms/depth-first-search/`,
 	},
 	{
 		id: 'dynamic-programming',
@@ -45,6 +45,6 @@ export const algorithms = [
 		description: 'Optimal substructure',
 		category: 'Advanced',
 		number: '06',
-		path: '/algorithms/dynamic-programming/',
+		path: `${import.meta.env.BASE_URL}algorithms/dynamic-programming/`,
 	},
 ];

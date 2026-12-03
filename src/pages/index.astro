@@ -12,7 +12,7 @@ import Footer from '../components/Footer.astro';
 				<p class="eyebrow">YOUR DEVELOPMENT SANDBOX</p>
 				<h1>Build, learn, and keep<br/><span>your ideas moving.</span></h1>
 				<p class="lede">A focused workspace for experiments, quick games, and everyday development notes.</p>
-				<div class="hero-actions"><a class="button primary" href="/dashboard/">Open dashboard</a><a class="button secondary" href="/notes/">Start a note</a></div>
+				<div class="hero-actions"><a class="button primary" href={`${import.meta.env.BASE_URL}dashboard/`}>Open dashboard</a><a class="button secondary" href={`${import.meta.env.BASE_URL}notes/`}>Start a note</a></div>
 			</div>
 			<div class="hero-art" aria-hidden="true">
 				<div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>

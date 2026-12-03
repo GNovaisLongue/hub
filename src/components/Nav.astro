@@ -1,17 +1,17 @@
 <header class="topbar">
-	<a class="brand" href="/" aria-label="Dev Hub home">
+	<a class="brand" href={import.meta.env.BASE_URL} aria-label="Dev Hub home">
 		<span class="brand-mark" aria-hidden="true">
 			<svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.8 3.8-6.8 3.8-6.8-3.8L12 4.3Zm-7 6 6 3.3v5.8l-6-3.3v-5.8Zm8 9.1v-5.8l6-3.3v5.8l-6 3.3Z"/></svg>
 		</span>
 		<span>Dev<span>Hub</span></span>
 	</a>
 	<nav class="main-nav" aria-label="Main navigation">
-		<a href="/" aria-label="About">About</a>
-		<a href="/dashboard/" aria-label="Dashboard">Dashboard</a>
-		<a href="/notes/" aria-label="Notes">Notes</a>
-		<a href="/minigames/" aria-label="Minigames">Minigames</a>
-		<a href="/animations/" aria-label="CSS animations">CSS animations</a>
-		<a href="/algorithms/" aria-label="Algorithms">Algorithms</a>
+		<a href={import.meta.env.BASE_URL} aria-label="About">About</a>
+		<a href={`${import.meta.env.BASE_URL}dashboard/`} aria-label="Dashboard">Dashboard</a>
+		<a href={`${import.meta.env.BASE_URL}notes/`} aria-label="Notes">Notes</a>
+		<a href={`${import.meta.env.BASE_URL}minigames/`} aria-label="Minigames">Minigames</a>
+		<a href={`${import.meta.env.BASE_URL}animations/`} aria-label="CSS animations">CSS animations</a>
+		<a href={`${import.meta.env.BASE_URL}algorithms/`} aria-label="Algorithms">Algorithms</a>
 	</nav>
 	<button class="avatar" type="button" aria-label="Open profile">GL</button>
 </header>

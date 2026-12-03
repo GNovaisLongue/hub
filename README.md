@@ -18,7 +18,7 @@ Inside of your Astro project, you'll see the following folders and files:
 │   ├── assets
 │   │   └── astro.svg
 │   ├── components
-│   │   └── Welcome.astro
+│   │   └── Welcome.astro (removed)
 │   ├── layouts
 │   │   └── Layout.astro
 │   └── pages
@@ -40,6 +40,13 @@ All commands are run from the root of the project, from a terminal:
 | `npm run preview`         | Preview your build locally, before deploying     |
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
+
+## Deploying to GitHub Pages
+
+The GitHub Actions workflow builds the Astro site and deploys the `dist/` output
+when changes are pushed to `master`. In the repository settings, set **Pages >
+Build and deployment > Source** to **GitHub Actions**. The project is configured
+for the `/hub/` project-site URL.
 
 ## 👀 Want to learn more?
 

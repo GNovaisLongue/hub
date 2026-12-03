@@ -8,7 +8,7 @@ import Footer from '../../components/Footer.astro';
 	<Nav />
 	<main>
 		<section class="content-section">
-			<div class="section-heading"><div><p class="kicker">ALGORITHM</p><h2>Breadth-first Search</h2></div><a href="/algorithms/" class="button secondary" style="font-size:11px; padding:6px 12px;">← Back to Algorithms</a></div>
+			<div class="section-heading"><div><p class="kicker">ALGORITHM</p><h2>Breadth-first Search</h2></div><a href={`${import.meta.env.BASE_URL}algorithms/`} class="button secondary" style="font-size:11px; padding:6px 12px;">← Back to Algorithms</a></div>
 			<div class="card-grid" style="grid-template-columns:1fr; max-width:400px; margin:0 auto;">
 				<article class="algorithm-card"><span>04</span><div><h3>Breadth-first Search</h3><p>O(V + E) · Graph traversal</p></div><b>Graphs</b></article>
 			</div>

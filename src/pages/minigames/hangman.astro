@@ -8,7 +8,7 @@ import Footer from '../../components/Footer.astro';
 	<Nav />
 	<main>
 		<section class="content-section">
-			<div class="section-heading"><div><p class="kicker">MINIGAME</p><h2>Hangman</h2></div><a href="/minigames/" class="button secondary" style="font-size:11px; padding:6px 12px;">← Back to Minigames</a></div>
+			<div class="section-heading"><div><p class="kicker">MINIGAME</p><h2>Hangman</h2></div><a href={`${import.meta.env.BASE_URL}minigames/`} class="button secondary" style="font-size:11px; padding:6px 12px;">← Back to Minigames</a></div>
 			<div class="game-stage">
 				<div class="game-panel" style="grid-template-columns:1fr 1fr;">
 					<div class="hangman-board">
